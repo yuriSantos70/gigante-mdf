@@ -1,2 +1,5 @@
 data/
 .env
+build/
+hw/
+*.hex
