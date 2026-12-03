@@ -19,7 +19,7 @@
 #   make gravar       -> compila e grava o firmware do robo.
 #   make fuses        -> grava os fuses do cristal de 16 MHz (so uma vez por chip).
 #
-# Outra porta:  make gravar PORTA=/dev/ttyUSB0
+# Outra porta:  make gravar PORTA=/dev/ttyACM0
 # Ajuda:        make help
 #
 # ESP-01 (ESP8266) - usa a Arduino IDE 1.8 pela linha de comando
@@ -30,7 +30,7 @@
 #  4. make esp-gravar (porta padrao /dev/ttyUSB0; outra: PORTA_ESP=/dev/ttyUSB1).
 #  5. Volte o adaptador para o modo normal (GPIO0 solto) e religue o ESP-01.
 
-PORTA   ?= /dev/ttyACM0
+PORTA   ?= /dev/ttyUSB0
 MCU      = atmega328p
 F_CPU    = 16000000UL
 
@@ -47,7 +47,12 @@ TESTE    = firmware/atmega/testes/teste_hardware
 PORTA_ESP ?= /dev/ttyUSB0
 ARDUINO    = arduino
 ESP_URL    = https://arduino.esp8266.com/stable/package_esp8266com_index.json
-ESP_PLACA  = esp8266:esp8266:generic
+# FQBN completa: a IDE 1.8 por linha de comando nao aplica os valores padrao
+# dos menus da placa, e sem eles o core 3.x nao acha o lwip.
+ESP_PLACA  = esp8266:esp8266:generic:xtal=80,vt=flash,exception=disabled,stacksmash=disabled,ssl=all,mmu=3232,non32xfer=fast,ResetMethod=nodemcu,CrystalFreq=26,FlashFreq=40,FlashMode=dout,eesz=1M64,led=2,sdk=nonosdk_190703,ip=lm2f,dbg=Disabled,lvl=None____,wipe=none,baud=115200
+# Sem o nivel de aviso, o arduino-builder zera compiler.warning_flags e o gcc
+# recebe o literal -cppflags.
+ESP_PREFS  = --pref "compiler.warning_level=none"
 ESP_INO    = firmware/esp8266/gigantes_esp01/gigantes_esp01.ino
 ESP_CONFIG = firmware/esp8266/gigantes_esp01/config_wifi.h
 ESP_BUILD  = build/esp01
@@ -99,12 +104,16 @@ limpar:
 
 ## Instala o pacote ESP8266 na Arduino IDE (so uma vez)
 esp-preparar:
-	$(ARDUINO) --pref "boardsmanager.additional.urls=$(ESP_URL)" --save-prefs --install-boards esp8266:esp8266
+	@if [ -d "$(HOME)/.arduino15/packages/esp8266" ]; then \
+		echo "Pacote ESP8266 ja instalado. Nada a fazer."; \
+	else \
+		$(ARDUINO) --pref "boardsmanager.additional.urls=$(ESP_URL)" --save-prefs --install-boards esp8266:esp8266; \
+	fi
 
 ## Compila o codigo do ESP-01 (confere erros sem gravar)
 esp-compilar:
 	mkdir -p "$(CURDIR)/$(ESP_BUILD)"
-	$(ARDUINO) --verify --board $(ESP_PLACA) --pref "build.path=$(CURDIR)/$(ESP_BUILD)" "$(CURDIR)/$(ESP_INO)"
+	$(ARDUINO) --verify --board "$(ESP_PLACA)" $(ESP_PREFS) --pref "build.path=$(CURDIR)/$(ESP_BUILD)" "$(CURDIR)/$(ESP_INO)"
 
 ## Confere se a senha do Wi-Fi foi trocada
 esp-senha:
@@ -117,7 +126,7 @@ esp-senha:
 ## Compila e grava o ESP-01
 esp-gravar: esp-senha
 	mkdir -p "$(CURDIR)/$(ESP_BUILD)"
-	$(ARDUINO) --upload --board $(ESP_PLACA) --port $(PORTA_ESP) --pref "build.path=$(CURDIR)/$(ESP_BUILD)" "$(CURDIR)/$(ESP_INO)"
+	$(ARDUINO) --upload --board "$(ESP_PLACA)" --port $(PORTA_ESP) $(ESP_PREFS) --pref "build.path=$(CURDIR)/$(ESP_BUILD)" "$(CURDIR)/$(ESP_INO)"
 
 ## Mostra os comandos
 help:
@@ -134,7 +143,7 @@ help:
 	@echo "  make help         Mostra esta ajuda (ou: make ajuda)"
 	@echo ""
 	@echo "Ordem: make assinatura -> make gravar -> make fuses"
-	@echo "Outra porta: make gravar PORTA=/dev/ttyUSB0"
+	@echo "Outra porta: make gravar PORTA=/dev/ttyACM0"
 	@echo "Ligacoes: Uno D10->pino 1, D11->17, D12->18, D13->19, GND->GND. Sem o 5 V do Uno."
 	@echo ""
 	@echo "ESP-01 (porta: $(PORTA_ESP))"
