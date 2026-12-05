@@ -2,6 +2,5 @@ data/
 .env
 build/
 hw/
-*.hex
 # A senha real do Wi-Fi nao vai para o repositorio publico.
 firmware/esp8266/gigantes_esp01/config_wifi.h
