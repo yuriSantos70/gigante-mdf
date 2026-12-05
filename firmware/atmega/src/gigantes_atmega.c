@@ -45,10 +45,10 @@
 #define INICIO_QUADRO     0xAAU  /**< Primeiro byte de cada quadro do ESP-01. */
 
 /* ---------- Pinos (conferidos no KiCad) ---------- */
-#define PINO_M3_RE        PB1    /**< OC1A -> L293D 4A (motor direito, ré). */
-#define PINO_M4_FRENTE    PB2    /**< OC1B -> L293D 1A (motor esquerdo, frente). */
-#define PINO_M4_RE        PB3    /**< OC2A -> L293D 2A (motor esquerdo, ré). */
-#define PINO_M3_FRENTE    PD3    /**< OC2B -> L293D 3A (motor direito, frente). */
+#define PINO_M3_RE        PB1    /**< OC1A -> L293D 4A (motor esquerdo, ré). */
+#define PINO_M4_FRENTE    PB2    /**< OC1B -> L293D 1A (motor direito, frente). */
+#define PINO_M4_RE        PB3    /**< OC2A -> L293D 2A (motor direito, ré). */
+#define PINO_M3_FRENTE    PD3    /**< OC2B -> L293D 3A (motor esquerdo, frente). */
 #define PINO_LDR          PC0    /**< Receptor: mais luz diminui a tensão. */
 #define PINO_LED1         PC2    /**< LED da 1ª vida. */
 #define PINO_LED2         PC3    /**< LED da 2ª vida. */
@@ -103,15 +103,15 @@ static uint32_t tempo_ms(void)
 
 /**
  * @brief Define a velocidade e o sentido dos motores por PWM.
- * @param esquerdo Motor M4, de -255 (ré) a 255 (frente).
- * @param direito  Motor M3, de -255 (ré) a 255 (frente).
+ * @param esquerdo Motor M3, de -255 (ré) a 255 (frente).
+ * @param direito  Motor M4, de -255 (ré) a 255 (frente).
  */
 static void motores(int16_t esquerdo, int16_t direito)
 {
-    OCR1B = (esquerdo > 0) ? (uint8_t)esquerdo : 0;
-    OCR2A = (esquerdo < 0) ? (uint8_t)(-esquerdo) : 0;
-    OCR2B = (direito > 0) ? (uint8_t)direito : 0;
-    OCR1A = (direito < 0) ? (uint8_t)(-direito) : 0;
+    OCR2B = (esquerdo > 0) ? (uint8_t)esquerdo : 0;
+    OCR1A = (esquerdo < 0) ? (uint8_t)(-esquerdo) : 0;
+    OCR1B = (direito > 0) ? (uint8_t)direito : 0;
+    OCR2A = (direito < 0) ? (uint8_t)(-direito) : 0;
 }
 
 /** @brief Acende um LED para cada vida restante. */
