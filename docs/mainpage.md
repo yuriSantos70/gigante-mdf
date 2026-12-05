@@ -39,12 +39,13 @@ válido, ele para os motores.
 \dot
 digraph estados {
   rankdir=LR;
-  node [shape=box, style=rounded, fontname="Helvetica", fontsize=10];
-  edge [fontname="Helvetica", fontsize=9];
+  bgcolor="transparent";
+  node [shape=box, style="rounded,filled", fillcolor="#E3D9B8", color="#4B5320", penwidth=1.5, fontcolor="#23261A", fontname="Helvetica", fontsize=10];
+  edge [color="#4B5320", fontcolor="#4B5320", fontname="Helvetica", fontsize=9];
   NORMAL    [label="ESTADO_NORMAL\ncontrole e receptor ativos"];
   GIRANDO   [label="ESTADO_GIRANDO\ngiro de 180 graus"];
   PARADO    [label="ESTADO_PARADO\nmotores e receptor desativados"];
-  ELIMINADO [label="ESTADO_ELIMINADO\nsem vidas"];
+  ELIMINADO [label="ESTADO_ELIMINADO\nsem vidas", fillcolor="#4B5320", fontcolor="#F1E9CF"];
   NORMAL    -> GIRANDO   [label="laser atingiu o LDR"];
   GIRANDO   -> PARADO    [label="TEMPO_GIRO_MS\n(ainda tem vidas)"];
   GIRANDO   -> ELIMINADO [label="TEMPO_GIRO_MS\n(0 vidas)"];

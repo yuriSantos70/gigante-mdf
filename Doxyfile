@@ -11,11 +11,14 @@
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Gigantes de MDF"
 PROJECT_BRIEF          = "Firmware do robô (ATmega328P) e controle por Wi-Fi (ESP-01)"
+PROJECT_LOGO           = docs/doxygen/logo.svg
 OUTPUT_DIRECTORY       = build/doxygen
 OUTPUT_LANGUAGE        = Brazilian
 # So o nome do arquivo, sem a pasta. O Doxygen 1.9.4 nao consegue tirar o
 # caminho absoluto quando ele tem acento ("Área de trabalho") e o poria no
 # titulo de cada pagina. Os nomes dos arquivos-fonte sao todos diferentes.
+# Mesmo assim, gerado numa pasta com acento, o rodape mostra as pastas acima
+# do projeto; na Vercel (caminho sem acento) sai so firmware > ... > arquivo.
 FULL_PATH_NAMES        = NO
 
 #---------------------------------------------------------------------------
@@ -82,6 +85,14 @@ PREDEFINED             = "ISR(vetor)=void vetor(void)" \
 GENERATE_HTML          = YES
 GENERATE_TREEVIEW      = YES
 GENERATE_LATEX         = NO
+
+# Tema militar: verde-oliva nas imagens padrao (abas, barras, separadores)
+# e o resto no CSS extra. O tema foi feito para o Doxygen 1.9.4 (a mesma
+# versao usada no build da Vercel, ver docs/vercel-build.sh).
+HTML_COLORSTYLE_HUE    = 75
+HTML_COLORSTYLE_SAT    = 90
+HTML_COLORSTYLE_GAMMA  = 100
+HTML_EXTRA_STYLESHEET  = docs/doxygen/tema-exercito.css
 
 #---------------------------------------------------------------------------
 # Graficos (precisa do Graphviz; sem ele: make docs DOT=NO)
