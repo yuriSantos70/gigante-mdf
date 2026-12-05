@@ -141,7 +141,7 @@ void tratarComando() {
 /** @brief Configura a serial, a rede Wi-Fi própria e o servidor da página. */
 void setup() {
   Serial.begin(BAUD_ATMEGA);
-  Serial.setDebugOutput(false);  // Sem mensagens do sistema na serial
+  Serial.setDebugOutput(false);
 
   WiFi.persistent(false);        // Não grava a configuração na flash a cada início
   WiFi.mode(WIFI_AP);

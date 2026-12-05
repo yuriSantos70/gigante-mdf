@@ -11,11 +11,6 @@
  * - ADC0:   receptor (LDR) em PC0
  * - INT0:   botão que restaura as vidas, em PD2
  * - USART0: só recepção, 38400 baud, 8N1, comandos do ESP-01
- *
- * Compilar:
- *   avr-gcc -mmcu=atmega328p -DF_CPU=16000000UL -std=c11 -Os -Wall -Wextra \
- *           gigantes_atmega.c -o gigantes_atmega.elf
- *   avr-objcopy -O ihex -R .eeprom gigantes_atmega.elf gigantes_atmega.hex
  */
 #include <avr/io.h>
 #include <avr/interrupt.h>
@@ -207,11 +202,11 @@ static void aplicar_comando(void)
     }
 
     switch (comando) {
-    case 'W': motores(v, v);   break;  /* Frente */
-    case 'S': motores(-v, -v); break;  /* Ré */
-    case 'A': motores(-v, v);  break;  /* Esquerda, no próprio eixo */
-    case 'D': motores(v, -v);  break;  /* Direita, no próprio eixo */
-    default:  motores(0, 0);   break;  /* Parar */
+    case 'W': motores(v, v);   break;
+    case 'S': motores(-v, -v); break;
+    case 'A': motores(-v, v);  break;
+    case 'D': motores(v, -v);  break;
+    default:  motores(0, 0);   break;
     }
 }
 
@@ -268,7 +263,6 @@ static uint8_t botao_confirmado(void)
 /** @brief Configura pinos, timers, ADC, botão e serial. */
 static void configurar(void)
 {
-    /* Motores: saídas em nível baixo, depois PWM com duty zero */
     PORTB &= (uint8_t)~((1 << PINO_M3_RE) | (1 << PINO_M4_FRENTE) | (1 << PINO_M4_RE));
     PORTD &= (uint8_t)~(1 << PINO_M3_FRENTE);
     DDRB |= (1 << PINO_M3_RE) | (1 << PINO_M4_FRENTE) | (1 << PINO_M4_RE);
@@ -282,7 +276,6 @@ static void configurar(void)
     TCCR2A = (1 << COM2A1) | (1 << COM2B1) | (1 << WGM20);
     TCCR2B = (1 << CS22);
 
-    /* LEDs e laser: saídas, começam apagados */
     PORTC &= (uint8_t)~(MASCARA_LEDS | (1 << PINO_LASER));
     DDRC |= MASCARA_LEDS | (1 << PINO_LASER);
 
@@ -363,7 +356,7 @@ ISR(USART_RX_vect)
         etapa = 2;
         break;
     default:
-        if ((dado ^ recebido) == 0xFF) {  /* Todos os bits invertidos */
+        if ((dado ^ recebido) == 0xFF) {
             g_comando = recebido;
             g_ms_comando = g_ms;
         }

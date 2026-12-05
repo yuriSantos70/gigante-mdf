@@ -18,11 +18,6 @@
  *
  * Se cada LED do teste 1 ficar aceso por cerca de 8 s, o ATmega está a 1 MHz:
  * faltam os fuses do cristal de 16 MHz. Nesse caso, segure o botão por 1 s.
- *
- * Compilar:
- *   avr-gcc -mmcu=atmega328p -DF_CPU=16000000UL -std=c11 -Os -Wall -Wextra \
- *           teste_hardware.c -o teste_hardware.elf
- *   avr-objcopy -O ihex -R .eeprom teste_hardware.elf teste_hardware.hex
  */
 #include <avr/io.h>
 #include <avr/interrupt.h>
@@ -253,7 +248,6 @@ static void testar_motor(uint32_t t, uint8_t direito)
 /** @brief Configura pinos, PWM, ADC, botão e a base de tempo de 1 ms. */
 static void configurar(void)
 {
-    /* Motores: saídas em nível baixo, depois PWM com duty zero */
     PORTB &= (uint8_t)~((1 << PINO_M3_RE) | (1 << PINO_M4_FRENTE) | (1 << PINO_M4_RE));
     PORTD &= (uint8_t)~(1 << PINO_M3_FRENTE);
     DDRB |= (1 << PINO_M3_RE) | (1 << PINO_M4_FRENTE) | (1 << PINO_M4_RE);
@@ -266,7 +260,6 @@ static void configurar(void)
     TCCR2A = (1 << COM2A1) | (1 << COM2B1) | (1 << WGM20);
     TCCR2B = (1 << CS22);
 
-    /* LEDs e laser: saídas, começam apagados */
     PORTC &= (uint8_t)~(TODOS_LEDS | (1 << PINO_LASER));
     DDRC |= TODOS_LEDS | (1 << PINO_LASER);
 
