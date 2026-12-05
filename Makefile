@@ -21,6 +21,13 @@
 #
 # Outra porta:  make gravar PORTA=/dev/ttyACM0
 # Ajuda:        make help
+#
+# GRAVAR PELA USB (ATmega com bootloader, encaixado no soquete do Uno)
+#   make gravar-serial -> grava pelo bootloader, sem segundo Arduino nem fios.
+#   So funciona depois do "Gravar bootloader" da Arduino IDE (placa Arduino Uno).
+#   NAO rode make fuses depois: o hfuse 0xD9 desliga o bootloader. Os fuses do
+#   "Gravar bootloader" ja ligam o cristal de 16 MHz.
+#   make gravar (ISP) apaga o bootloader; depois disso so o ISP grava o chip.
 # Documentacao: make docs (Doxygen; abre em build/doxygen/html/index.html)
 #
 # Ferramentas: tudo vem da Arduino IDE 1.8 instalada pelo snap (a oficial):
@@ -46,6 +53,10 @@ OBJCOPY  = $(AVR_DIR)/bin/avr-objcopy
 CFLAGS   = -mmcu=$(MCU) -DF_CPU=$(F_CPU) -std=c11 -Os -Wall -Wextra
 
 AVRDUDE  = $(AVR_DIR)/bin/avrdude -C $(AVR_DIR)/etc/avrdude.conf -c stk500v1 -P $(PORTA) -b 19200 -p m328p
+
+# Pelo bootloader (optiboot) do Uno, pela USB. -D: nao apaga o chip inteiro,
+# o bootloader apaga pagina por pagina e se preserva.
+AVRDUDE_SERIAL = $(AVR_DIR)/bin/avrdude -C $(AVR_DIR)/etc/avrdude.conf -c arduino -P $(PORTA) -b 115200 -p m328p -D
 
 FIRMWARE = firmware/atmega/src/gigantes_atmega
 TESTE    = firmware/atmega/testes/teste_hardware
@@ -76,7 +87,7 @@ LFUSE    = 0xFF
 HFUSE    = 0xD9
 EFUSE    = 0xFD
 
-.PHONY: all teste assinatura ler-fuses gravar gravar-teste fuses limpar help ajuda esp-preparar esp-compilar esp-senha esp-gravar docs docs-limpar
+.PHONY: all teste assinatura ler-fuses gravar gravar-teste gravar-serial fuses limpar help ajuda esp-preparar esp-compilar esp-senha esp-gravar docs docs-limpar
 
 ## Compila o firmware do robo (.hex)
 all: $(FIRMWARE).hex
@@ -105,6 +116,10 @@ gravar: $(FIRMWARE).hex
 ## Grava o teste de hardware
 gravar-teste: $(TESTE).hex
 	$(AVRDUDE) -U flash:w:$<:i
+
+## Grava o firmware do robo pela USB, pelo bootloader (ATmega no soquete do Uno)
+gravar-serial: $(FIRMWARE).hex
+	$(AVRDUDE_SERIAL) -U flash:w:$<:i
 
 ## Grava os fuses de 16 MHz. Precisa do cristal e de C2/C3 soldados.
 ## Sem o cristal, o ATmega para de responder ate receber um clock externo.
@@ -162,6 +177,7 @@ help:
 	@echo "  make ler-fuses    Le os fuses atuais"
 	@echo "  make gravar       Compila e grava o firmware do robo"
 	@echo "  make gravar-teste Compila e grava o teste de hardware"
+	@echo "  make gravar-serial Grava pela USB, pelo bootloader (ATmega no soquete do Uno)"
 	@echo "  make fuses        Grava os fuses de 16 MHz (so com o cristal soldado)"
 	@echo "  make limpar       Apaga os arquivos gerados (.elf e .hex do teste)"
 	@echo "  make help         Mostra esta ajuda (ou: make ajuda)"
@@ -169,6 +185,7 @@ help:
 	@echo "Ordem: make assinatura -> make gravar -> make fuses"
 	@echo "Outra porta: make gravar PORTA=/dev/ttyACM0"
 	@echo "Ligacoes: Uno D10->pino 1, D11->17, D12->18, D13->19, GND->GND. Sem o 5 V do Uno."
+	@echo "gravar-serial: so com bootloader gravado; nao rode make fuses depois (desliga o bootloader)."
 	@echo ""
 	@echo "ESP-01 (porta: $(PORTA_ESP))"
 	@echo "  make esp-preparar Instala o pacote ESP8266 na Arduino IDE (so uma vez)"

@@ -10,7 +10,7 @@
 # Projeto
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Gigantes de MDF"
-PROJECT_BRIEF          = "Firmware do robô (ATmega328P) e controle por Wi-Fi (ESP-01)"
+PROJECT_BRIEF          = "Firmware do robô (ATmega328P), ponte Wi-Fi (ESP-01) e app de controle Android"
 PROJECT_LOGO           = docs/doxygen/logo.svg
 OUTPUT_DIRECTORY       = build/doxygen
 OUTPUT_LANGUAGE        = Brazilian
@@ -25,8 +25,10 @@ FULL_PATH_NAMES        = NO
 # Linguagem
 #---------------------------------------------------------------------------
 # O firmware do ATmega e C puro. O .ino do ESP-01 e C++ (Arduino).
+# O app de controle (control/) e JavaScript com JSX (React). O Doxygen 1.9.4
+# nao le nem o .js como JavaScript sem este mapeamento.
 OPTIMIZE_OUTPUT_FOR_C  = YES
-EXTENSION_MAPPING      = ino=C++
+EXTENSION_MAPPING      = ino=C++ js=JavaScript jsx=JavaScript mjs=JavaScript
 MARKDOWN_SUPPORT       = YES
 
 #---------------------------------------------------------------------------
@@ -51,12 +53,25 @@ WARN_NO_PARAMDOC       = YES
 #---------------------------------------------------------------------------
 INPUT                  = docs/mainpage.md \
                          docs/gravacao-atmega.md \
-                         firmware
-FILE_PATTERNS          = *.c *.h *.ino
+                         control/README.md \
+                         firmware \
+                         control/src \
+                         control/scripts
+FILE_PATTERNS          = *.c *.h *.ino *.js *.jsx *.mjs
 RECURSIVE              = YES
 # config_wifi.h tem a senha real do Wi-Fi: nunca entra na documentacao.
 # O modelo (config_wifi.exemplo.h) documenta as mesmas macros.
 EXCLUDE                = firmware/esp8266/gigantes_esp01/config_wifi.h
+# Pastas geradas pelo npm, pelo Vite e pelo Capacitor, caso existam.
+EXCLUDE_PATTERNS       = */node_modules/* */dist/* */android/*
+# Filtros do JavaScript, aplicados so na leitura (a numeracao das linhas nao
+# muda e o codigo mostrado nas paginas continua o original):
+# - cada "import ..." vira linha vazia: o Doxygen o leria como variavel;
+# - "function Nome({ a, b })" vira "function Nome(props)": o Doxygen ve as props
+#   desestruturadas como um parametro sem nome, que nao da para documentar.
+FILTER_PATTERNS        = "*.js=sed -e 's/^import.*//'" \
+                         "*.jsx=sed -E -e 's/^import.*//' -e 's/^(export default function [A-Za-z]+)[(][{][^}]*[}][)]/\1(props)/'" \
+                         "*.mjs=sed -e 's/^import.*//'"
 USE_MDFILE_AS_MAINPAGE = docs/mainpage.md
 
 #---------------------------------------------------------------------------

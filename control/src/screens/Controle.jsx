@@ -1,9 +1,21 @@
+/**
+ * @file Controle.jsx
+ * @brief Tela principal do controle.
+ */
 import React from 'react';
 import Coracoes from '../components/Coracoes.jsx';
 import Direcional from '../components/Direcional.jsx';
 import BotaoLaser from '../components/BotaoLaser.jsx';
 import useControle from '../hooks/useControle.js';
 
+/**
+ * @brief Tela única do app.
+ *
+ * Mostra o estado da conexão, o título, os corações (vidas desconhecidas), o
+ * botão Reiniciar desabilitado (o firmware não tem comando de reinício), o
+ * direcional e o botão do laser. O controle vem do hook useControle().
+ * @return Tela de controle.
+ */
 export default function Controle() {
   const c = useControle();
   return (

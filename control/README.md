@@ -20,7 +20,8 @@ Se android/ já existir, use `npm run android:prepare` em vez de init. Compile e
 ## Conectar
 
 1. Ligue o carrinho, com as rodas suspensas e o emissor laser sem energia
-2. No celular ANDROID, conecte-se ao Wi-Fi GigantesMDF, usando a senha gravada no ESP (trocar-esta-senha (Alguem vai realmente trocar essa senha ?)). Aceite permanecer na rede mesmo sem internet. >>>>>APENAS UM APARELHO POR VEZ<<<<<
+2. No celular ANDROID, conecte-se ao Wi-Fi do robô. O nome e a senha são os de `WIFI_NOME` e `WIFI_SENHA` em `firmware/esp8266/gigantes_esp01/config_wifi.h`, o arquivo usado na gravação do ESP (hoje a rede é `GigantesMDF9`). Esse arquivo não vai para o repositório: a senha real não fica aqui. Aceite permanecer na rede mesmo sem internet. >>>>>APENAS UM APARELHO POR VEZ<<<<<
+   - Se o celular disser que a senha está incorreta: desconecte qualquer outro aparelho da rede do robô (o ESP aceita só um) e use "Esquecer rede" antes de digitar a senha de novo.
 3. Abra o app. O indicador Conectado significa que o ESP respondeu HTTP 204, não confirma que o ATmega recebeu a mensagem.
 4. Pressione uma seta e solte para parar. Se a conexão cair, os direcionais ficam desabilitados até nova resposta ( Vamos torcer para não ocorrer ).
 

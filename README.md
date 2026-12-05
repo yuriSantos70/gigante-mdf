@@ -90,8 +90,13 @@ Para gravar pela Arduino IDE: [`docs/gravacao-atmega-ide.pdf`](docs/gravacao-atm
 2. Ponha o ESP-01 no adaptador de 3,3 V em modo de gravação (GPIO0 no GND ao
    ligar).
 3. `make esp-gravar`
-4. Solte o GPIO0, religue o ESP-01 e conecte-se à rede dele. A página de
+4. Solte o GPIO0, religue o ESP-01 e conecte-se à rede dele: o nome e a senha
+   são os de `WIFI_NOME` e `WIFI_SENHA` no seu `config_wifi.h`. A página de
    controle fica em `http://192.168.4.1`.
+
+A rede aceita **um aparelho por vez**. Se o celular disser que a senha está
+incorreta, desconecte os outros aparelhos e use "Esquecer rede" antes de
+tentar de novo.
 
 ## Controle
 
