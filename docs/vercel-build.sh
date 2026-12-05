@@ -6,7 +6,9 @@
 # Para gerar no seu computador, use: make docs
 set -e
 
-VERSAO=1.18.0
+# Mesma versao do Debian 12 (apt install doxygen): o tema militar foi feito
+# e conferido nela. Versoes 1.9.5+ tem modo escuro e outro CSS.
+VERSAO=1.9.4
 URL="https://github.com/doxygen/doxygen/releases/download/Release_$(echo $VERSAO | tr . _)/doxygen-$VERSAO.linux.bin.tar.gz"
 
 # Doxygen: binario oficial, baixado a cada build (a imagem da Vercel nao tem)

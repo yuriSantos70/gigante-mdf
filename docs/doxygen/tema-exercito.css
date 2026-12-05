@@ -1,0 +1,426 @@
+/*
+ * Tema militar da documentacao (Doxygen 1.9.4)
+ *
+ * Carregado depois do CSS padrao do Doxygen (HTML_EXTRA_STYLESHEET no
+ * Doxyfile), entao so sobrescreve o necessario. As imagens padrao (abas,
+ * barras) ja saem em verde-oliva pelo HTML_COLORSTYLE_HUE do Doxyfile.
+ *
+ * Fontes: Black Ops One (titulos) e Barlow Condensed (menus e secoes),
+ * do Google Fonts. Sem internet, cai para Impact / Arial Narrow.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700&display=swap');
+
+:root {
+    --oliva:        #4B5320;  /* verde-oliva (olive drab) */
+    --oliva-escuro: #2E3317;
+    --oliva-noite:  #1F2310;
+    --verde-campo:  #5E6B30;
+    --caqui:        #C3B091;
+    --caqui-claro:  #E3D9B8;
+    --areia:        #F4F0E2;  /* fundo da pagina */
+    --papel:        #FBF8EE;  /* fundo dos blocos */
+    --faixa:        #EEE8D5;  /* linhas alternadas */
+    --borda:        #8A8257;
+    --terra:        #6B5838;
+    --latao:        #B8962E;  /* destaque, como divisas */
+    --ouro:         #D4AF37;
+    --texto:        #23261A;
+
+    --fonte-titulo: 'Black Ops One', Impact, 'Arial Black', sans-serif;
+    --fonte-rotulo: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+}
+
+::selection { background: var(--latao); color: var(--oliva-noite); }
+
+body, #doc-content {
+    background-color: var(--areia);
+    color: var(--texto);
+}
+
+/* ---------- Cabecalho com camuflagem ---------- */
+#titlearea {
+    border-bottom: 3px solid var(--latao);
+    background-color: var(--oliva);
+    background-image:
+        linear-gradient(90deg, rgba(20, 22, 12, 0.88) 0, rgba(20, 22, 12, 0.6) 480px, rgba(20, 22, 12, 0.2) 100%),
+        radial-gradient(ellipse 46px 18px at 22% 30%, var(--oliva-noite) 95%, transparent 100%),
+        radial-gradient(ellipse 64px 26px at 70% 64%, var(--terra) 95%, transparent 100%),
+        radial-gradient(ellipse 52px 22px at 38% 86%, var(--oliva-escuro) 95%, transparent 100%),
+        radial-gradient(ellipse 70px 30px at 86% 18%, #7A7F45 95%, transparent 100%),
+        radial-gradient(ellipse 34px 15px at 6% 74%, var(--terra) 95%, transparent 100%),
+        radial-gradient(ellipse 40px 20px at 55% 12%, var(--oliva-noite) 95%, transparent 100%);
+    background-size: 100% 100%, 170px 96px, 220px 124px, 140px 104px, 250px 116px, 190px 98px, 120px 84px;
+}
+
+#titlearea table { width: 100%; }
+
+#projectlogo {
+    width: 1%;
+    padding: 12px 0 12px 18px;
+    vertical-align: middle;
+}
+
+#projectalign {
+    width: 99%;
+    padding: 14px 18px !important;
+}
+
+#projectname {
+    font-family: var(--fonte-titulo);
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+    color: #F1E9CF;
+    text-shadow: 2px 2px 0 var(--oliva-noite);
+}
+
+#projectbrief {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 1px 10px;
+    border: 2px solid rgba(227, 217, 184, 0.75);
+    font-family: var(--fonte-rotulo);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--caqui-claro);
+}
+
+/* ---------- Menu principal ---------- */
+#main-menu.sm-dox {
+    background: var(--oliva-escuro);
+    background-image: none;
+    padding: 0 10px;
+}
+
+#main-menu.sm-dox a,
+#main-menu.sm-dox a:focus,
+#main-menu.sm-dox a:active,
+#main-menu.sm-dox a:hover,
+#main-menu.sm-dox a.highlighted {
+    background-image: none;
+    color: var(--caqui-claro);
+    text-shadow: none;
+    font-family: var(--fonte-rotulo);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+#main-menu.sm-dox > li > a { border-right: 1px solid rgba(195, 176, 145, 0.18); }
+
+#main-menu.sm-dox > li > a:hover,
+#main-menu.sm-dox > li > a.highlighted {
+    background-color: var(--oliva);
+    color: #fff;
+}
+
+#main-menu.sm-dox a.current { color: var(--ouro); }
+
+#main-menu.sm-dox a span.sub-arrow { border-color: var(--caqui-claro) transparent transparent transparent; }
+
+/* Submenus */
+#main-menu.sm-dox ul {
+    background: var(--papel);
+    border: 1px solid var(--oliva);
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 rgba(31, 35, 16, 0.25);
+}
+
+#main-menu.sm-dox ul a,
+#main-menu.sm-dox ul a:focus,
+#main-menu.sm-dox ul a:active,
+#main-menu.sm-dox ul a.highlighted {
+    color: var(--oliva-escuro);
+    font-family: Roboto, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    background-color: transparent;
+}
+
+#main-menu.sm-dox ul a:hover {
+    background-color: var(--oliva);
+    background-image: none;
+    color: #fff;
+}
+
+#main-menu.sm-dox ul a span.sub-arrow { border-color: transparent transparent transparent var(--oliva); }
+#main-menu.sm-dox > li > ul:before { border-color: transparent transparent var(--oliva) transparent; }
+#main-menu.sm-dox > li > ul:after  { border-color: transparent transparent var(--papel) transparent; }
+
+.main-menu-btn-icon,
+.main-menu-btn-icon:before,
+.main-menu-btn-icon:after { background: var(--caqui-claro); }
+
+/* Busca */
+#MSearchBox {
+    background: var(--papel);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px var(--borda);
+}
+
+#MSearchField { color: var(--texto); }
+
+/* ---------- Arvore lateral ---------- */
+#nav-tree {
+    background-color: var(--oliva-escuro);
+    background-image: none;
+}
+
+#nav-tree a,
+#nav-tree .label a { color: var(--caqui-claro); }
+
+#nav-tree .arrow { color: var(--caqui); }
+
+#nav-tree .selected {
+    background-image: none;
+    background-color: var(--verde-campo);
+    box-shadow: inset 4px 0 0 var(--ouro);
+}
+
+#nav-tree .selected a { color: #fff; }
+
+.ui-resizable-e {
+    background-image: none;
+    background-color: var(--oliva-noite);
+}
+
+/* ---------- Titulo de cada pagina ---------- */
+div.header {
+    background-image: none;
+    background-color: #E4DCC3;
+    border-bottom: 2px solid var(--oliva);
+}
+
+div.headertitle { padding: 10px 12px 8px; }
+
+.title {
+    font-family: var(--fonte-titulo);
+    font-weight: normal;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    color: var(--oliva-escuro);
+}
+
+div.summary a { color: var(--oliva); }
+
+/* ---------- Secoes ---------- */
+h2.groupheader,
+div.textblock h1,
+div.textblock h2 {
+    font-family: var(--fonte-rotulo);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--oliva);
+    border-bottom: 2px solid var(--oliva);
+    padding-bottom: 3px;
+}
+
+h2.groupheader::before,
+div.textblock h1::before,
+div.textblock h2::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 12px 3px 2px;
+    background: var(--latao);
+    transform: rotate(45deg);
+}
+
+div.textblock h3 {
+    font-family: var(--fonte-rotulo);
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    color: var(--oliva-escuro);
+}
+
+/* ---------- Links ---------- */
+a, a.el { color: #4F5E1E; }
+a:hover { color: var(--terra); }
+a.code, a.code:visited, a.line, a.line:visited { color: #4F5E1E; }
+
+/* ---------- Listas de membros ---------- */
+.memItemLeft, .memItemRight,
+.mdescLeft, .mdescRight,
+.memTemplItemLeft, .memTemplItemRight, .memTemplParams {
+    background-color: var(--faixa);
+}
+
+.mdescLeft, .mdescRight { color: #5B5A45; }
+.memSeparator { border-bottom-color: #D3C8A8; }
+
+/* ---------- Detalhe de cada membro ---------- */
+.memtitle {
+    background-image: none;
+    background-color: var(--oliva);
+    border: 1px solid var(--oliva-escuro);
+    border-radius: 0;
+    color: #F1E9CF;
+    font-family: var(--fonte-rotulo);
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: 0.03em;
+    padding: 5px 12px;
+}
+
+.memtitle .permalink a,
+.memtitle .permalink a:visited { color: var(--ouro); }
+
+.memproto, dl.reflist dt {
+    background-color: #DCD2B0;
+    border-color: var(--borda);
+    border-radius: 0;
+    color: var(--texto);
+    text-shadow: none;
+    box-shadow: 4px 4px 0 rgba(31, 35, 16, 0.18);
+}
+
+.memdoc, dl.reflist dd {
+    background-color: var(--papel);
+    background-image: none;
+    border-color: var(--borda);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 rgba(31, 35, 16, 0.18);
+}
+
+.paramname { color: #8A3B12; }
+
+span.mlabel {
+    background-color: var(--oliva);
+    border: none;
+    border-radius: 0;
+    color: #F1E9CF;
+    font-family: var(--fonte-rotulo);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+dl.section dt,
+dl.params dt {
+    font-family: var(--fonte-rotulo);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--oliva);
+}
+
+/* ---------- Codigo ---------- */
+div.fragment {
+    background-color: #F1ECDB;
+    border: 1px solid #CFC5A6;
+    border-left: 4px solid var(--oliva);
+    padding: 4px 0;
+}
+
+span.lineno {
+    background-color: #E3DAC0;
+    border-right: 2px solid #B9AE8A;
+}
+
+span.lineno a { background-color: #D9CFAF; }
+
+code {
+    background-color: #E6DEC4;
+    padding: 0 4px;
+    border-radius: 2px;
+    color: #3A3418;
+}
+
+span.keyword       { color: var(--oliva); font-weight: bold; }
+span.keywordtype   { color: #7A4E12; }
+span.keywordflow   { color: #9C5A00; font-weight: bold; }
+span.comment       { color: #6F7351; font-style: italic; }
+span.preprocessor  { color: #8A3B12; }
+span.stringliteral { color: #2F4F6F; }
+span.charliteral   { color: #2F6F5F; }
+
+/* ---------- Tabelas do texto ---------- */
+table.markdownTable td,
+table.markdownTable th { border: 1px solid var(--borda); }
+
+th.markdownTableHeadLeft, th.markdownTableHeadRight,
+th.markdownTableHeadCenter, th.markdownTableHeadNone {
+    background-color: var(--oliva);
+    color: #F1E9CF;
+    font-family: var(--fonte-rotulo);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+tr.markdownTableRowOdd td  { background-color: var(--papel); }
+tr.markdownTableRowEven td { background-color: var(--faixa); }
+
+.directory tr.even { background-color: var(--faixa); }
+
+/* ---------- Rodape ---------- */
+.navpath ul {
+    background-image: none;
+    background-color: var(--oliva-escuro);
+    border: none;
+    border-top: 3px solid var(--latao);
+    color: var(--caqui);
+}
+
+.navpath li.navelem {
+    background-image: none;
+    padding-right: 4px;
+}
+
+.navpath li.navelem a {
+    display: inline-block;
+    color: var(--caqui-claro);
+    text-shadow: none;
+}
+
+.navpath li.navelem a:hover { color: #fff; }
+
+.navpath li.navelem + li.navelem::before {
+    content: "\203A";
+    margin-right: 8px;
+    color: var(--ouro);
+}
+
+.navpath li.footer { color: var(--caqui); }
+
+.navpath li.footer img {
+    height: 20px;
+    width: auto;
+    padding: 1px 5px;
+    vertical-align: middle;
+    background: var(--caqui-claro);
+    border-radius: 2px;
+}
+
+/* ---------- Graficos gerados (inclusoes, chamadas) ---------- */
+/* No Doxygen 1.9.4 as cores desses graficos sao fixas: um tom sepia os
+   aproxima da paleta. O diagrama de estados da pagina inicial ja tem cores. */
+div.dyncontent iframe,
+div.dyncontent img {
+    filter: sepia(0.5) saturate(0.9);
+    border: 1px solid #CFC5A6;
+}
+
+/* ---------- Destaque ao pular para um item ---------- */
+.memitem.glow,
+.memberdecls td.glow,
+.fieldtable tr.glow { box-shadow: 0 0 14px var(--latao); }
+
+div.line.glow {
+    background-color: #E9D58A;
+    box-shadow: 0 0 10px var(--latao);
+}
+
+h1.glow, h2.glow, h3.glow, h4.glow, h5.glow, h6.glow { text-shadow: 0 0 14px var(--latao); }
