@@ -10,8 +10,8 @@
  * 1. LEDs: acendem um por vez (0,5 s cada) e depois todos juntos.
  * 2. LDR: quanto mais luz no sensor, mais LEDs acendem.
  * 3. Laser: 1 s apagado e 1 s aceso. O LED1 acompanha o laser.
- * 4. Motor esquerdo (M4): frente 2 s, para 1 s, ré 2 s, para 1 s.
- * 5. Motor direito (M3): mesma sequência, com o LED3 aceso.
+ * 4. Motor esquerdo (M3): frente 2 s, para 1 s, ré 2 s, para 1 s.
+ * 5. Motor direito (M4): mesma sequência, com o LED3 aceso.
  *
  * Nos testes 4 e 5: LED1 = frente, LED2 = ré.
  * Depois do teste 5, o botão volta ao teste 1.
@@ -57,8 +57,8 @@ typedef enum {
     TESTE_LEDS,            /**< Teste 1: LEDs. */
     TESTE_LDR,             /**< Teste 2: receptor (LDR). */
     TESTE_LASER,           /**< Teste 3: laser. */
-    TESTE_MOTOR_ESQUERDO,  /**< Teste 4: motor esquerdo (M4). */
-    TESTE_MOTOR_DIREITO,   /**< Teste 5: motor direito (M3). */
+    TESTE_MOTOR_ESQUERDO,  /**< Teste 4: motor esquerdo (M3). */
+    TESTE_MOTOR_DIREITO,   /**< Teste 5: motor direito (M4). */
     TOTAL_TESTES           /**< Quantidade de testes (não é um teste). */
 } teste_t;
 
@@ -116,15 +116,15 @@ static void laser(uint8_t ligado)
 
 /**
  * @brief Define a velocidade e o sentido dos motores por PWM.
- * @param esquerdo Motor M4, de -255 (ré) a 255 (frente).
- * @param direito  Motor M3, de -255 (ré) a 255 (frente).
+ * @param esquerdo Motor M3, de -255 (ré) a 255 (frente).
+ * @param direito  Motor M4, de -255 (ré) a 255 (frente).
  */
 static void motores(int16_t esquerdo, int16_t direito)
 {
-    OCR1B = (esquerdo > 0) ? (uint8_t)esquerdo : 0;
-    OCR2A = (esquerdo < 0) ? (uint8_t)(-esquerdo) : 0;
-    OCR2B = (direito > 0) ? (uint8_t)direito : 0;
-    OCR1A = (direito < 0) ? (uint8_t)(-direito) : 0;
+    OCR2B = (esquerdo > 0) ? (uint8_t)esquerdo : 0;
+    OCR1A = (esquerdo < 0) ? (uint8_t)(-esquerdo) : 0;
+    OCR1B = (direito > 0) ? (uint8_t)direito : 0;
+    OCR2A = (direito < 0) ? (uint8_t)(-direito) : 0;
 }
 
 /**
@@ -226,7 +226,7 @@ static void testar_laser(uint32_t t)
 /**
  * @brief Testes 4 e 5: frente 2 s, para 1 s, ré 2 s, para 1 s.
  * @param t       Tempo desde o início do teste, em ms.
- * @param direito 0 para o motor esquerdo (M4), 1 para o direito (M3).
+ * @param direito 0 para o motor esquerdo (M3), 1 para o direito (M4).
  */
 static void testar_motor(uint32_t t, uint8_t direito)
 {
