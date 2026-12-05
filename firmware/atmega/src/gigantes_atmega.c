@@ -22,7 +22,7 @@
 #include <stdint.h>
 
 #ifndef F_CPU
-#define F_CPU 16000000UL
+#define F_CPU 16000000UL  /**< Frequência do cristal, em Hz. */
 #endif
 
 /* ---------- Ajustes feitos nos testes com o robô ---------- */
@@ -40,9 +40,9 @@
 #define TEMPO_BOTAO_MS    20UL   /**< Tempo para confirmar o botão. */
 
 /* ---------- Comunicação com o ESP-01 ---------- */
-#define BAUD_RATE         38400UL
-#define UBRR_VALOR        ((F_CPU / (16UL * BAUD_RATE)) - 1UL)
-#define INICIO_QUADRO     0xAAU
+#define BAUD_RATE         38400UL /**< Velocidade da serial, igual à do ESP-01. */
+#define UBRR_VALOR        ((F_CPU / (16UL * BAUD_RATE)) - 1UL) /**< Divisor da USART (modo normal, U2X0 = 0). */
+#define INICIO_QUADRO     0xAAU  /**< Primeiro byte de cada quadro do ESP-01. */
 
 /* ---------- Pinos (conferidos no KiCad) ---------- */
 #define PINO_M3_RE        PB1    /**< OC1A -> L293D 4A (motor direito, ré). */
@@ -50,15 +50,15 @@
 #define PINO_M4_RE        PB3    /**< OC2A -> L293D 2A (motor esquerdo, ré). */
 #define PINO_M3_FRENTE    PD3    /**< OC2B -> L293D 3A (motor direito, frente). */
 #define PINO_LDR          PC0    /**< Receptor: mais luz diminui a tensão. */
-#define PINO_LED1         PC2
-#define PINO_LED2         PC3
-#define PINO_LED3         PC4
+#define PINO_LED1         PC2    /**< LED da 1ª vida. */
+#define PINO_LED2         PC3    /**< LED da 2ª vida. */
+#define PINO_LED3         PC4    /**< LED da 3ª vida. */
 #define PINO_LASER        PC5    /**< Base do BC337: nível alto liga o laser. */
-#define PINO_RX           PD0
+#define PINO_RX           PD0    /**< RXD0: recebe os quadros do ESP-01. */
 #define PINO_BOTAO        PD2    /**< INT0: nível baixo com o botão apertado. */
 
-#define VIDAS_INICIAIS    3U
-#define MASCARA_LEDS      ((1 << PINO_LED1) | (1 << PINO_LED2) | (1 << PINO_LED3))
+#define VIDAS_INICIAIS    3U     /**< Vidas no início e após o botão. */
+#define MASCARA_LEDS      ((1 << PINO_LED1) | (1 << PINO_LED2) | (1 << PINO_LED3)) /**< Bits dos 3 LEDs no PORTC. */
 
 /** @brief Estados do robô. */
 typedef enum {
@@ -69,26 +69,28 @@ typedef enum {
 } estado_t;
 
 /* Variáveis usadas nas interrupções */
-static volatile uint32_t g_ms = 0;
-static volatile uint8_t g_laser_ativo = 0;
-static volatile uint16_t g_ms_laser = 0;
-static volatile uint8_t g_comando = 'X';
-static volatile uint32_t g_ms_comando = 0;
-static volatile uint8_t g_botao = 0;
-static volatile uint32_t g_ms_botao = 0;
+static volatile uint32_t g_ms = 0;            /**< Tempo desde que o ATmega ligou, em ms (Timer0). */
+static volatile uint8_t g_laser_ativo = 0;     /**< 1 enquanto o laser pisca, 0 com o laser apagado. */
+static volatile uint16_t g_ms_laser = 0;       /**< Tempo no estado atual do laser, em ms. */
+static volatile uint8_t g_comando = 'X';       /**< Último comando válido do ESP-01 (W, A, S, D ou X). */
+static volatile uint32_t g_ms_comando = 0;     /**< Momento do último quadro válido, em ms. */
+static volatile uint8_t g_botao = 0;           /**< 1 quando a INT0 registrou o botão e falta confirmar. */
+static volatile uint32_t g_ms_botao = 0;       /**< Momento em que a INT0 registrou o botão, em ms. */
 
 /* Variáveis usadas só no programa principal */
-static estado_t estado = ESTADO_NORMAL;
-static uint8_t vidas = VIDAS_INICIAIS;
-static uint32_t ms_acerto = 0;
-static uint32_t ms_ldr = 0;
-static uint16_t ambiente_x64 = 0;  /* Média da luz ambiente multiplicada por 64 */
-static uint8_t amostras_laser = 0;
+static estado_t estado = ESTADO_NORMAL;  /**< Estado atual da máquina de estados. */
+static uint8_t vidas = VIDAS_INICIAIS;   /**< Vidas restantes (0 a 3). */
+static uint32_t ms_acerto = 0;           /**< Momento do último acerto, em ms. */
+static uint32_t ms_ldr = 0;              /**< Momento da última leitura do LDR, em ms. */
+static uint16_t ambiente_x64 = 0;        /**< Média da luz ambiente multiplicada por 64. */
+static uint8_t amostras_laser = 0;       /**< Leituras seguidas com queda de luz. */
 
 /**
  * @brief Lê o tempo desde que o ATmega ligou, em ms.
  *
  * As interrupções ficam desligadas na leitura porque a variável tem 4 bytes.
+ *
+ * @return Milissegundos desde o início.
  */
 static uint32_t tempo_ms(void)
 {
@@ -140,7 +142,10 @@ static void laser(uint8_t ativo)
     SREG = sreg;
 }
 
-/** @brief Faz uma leitura do LDR (0 a 1023). */
+/**
+ * @brief Faz uma leitura do LDR.
+ * @return Valor do ADC, de 0 a 1023. Mais luz dá um valor menor.
+ */
 static uint16_t ldr_ler(void)
 {
     ADCSRA |= (1 << ADSC);
@@ -367,7 +372,10 @@ ISR(USART_RX_vect)
     }
 }
 
-/** @brief Inicia o robô e executa a máquina de estados. */
+/**
+ * @brief Inicia o robô e executa a máquina de estados.
+ * @return Não retorna: o laço principal roda enquanto o robô estiver ligado.
+ */
 int main(void)
 {
     configurar();

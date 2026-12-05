@@ -22,7 +22,7 @@ const uint8_t INICIO_QUADRO = 0xAA;          ///< Primeiro byte de cada quadro.
 const uint32_t INTERVALO_ENVIO_MS = 100;     ///< Repetição do comando para o ATmega.
 const uint32_t LIMITE_SEM_PAGINA_MS = 500;   ///< Sem pedidos da página por este tempo: parar.
 
-ESP8266WebServer servidor(80);
+ESP8266WebServer servidor{80};  ///< Servidor HTTP da página de controle, na porta 80.
 
 char comandoAtual = 'X';     ///< W, A, S, D ou X (parar).
 uint32_t ultimoPedido = 0;   ///< Momento do último comando vindo da página.
@@ -109,7 +109,11 @@ void enviarQuadro() {
   ultimoEnvio = millis();
 }
 
-/** @brief Informa se a letra é um comando conhecido. */
+/**
+ * @brief Informa se a letra é um comando conhecido.
+ * @param c Letra recebida da página.
+ * @return true para W, A, S, D ou X; false para qualquer outra.
+ */
 bool comandoValido(char c) {
   return c == 'W' || c == 'A' || c == 'S' || c == 'D' || c == 'X';
 }

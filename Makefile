@@ -21,8 +21,12 @@
 #
 # Outra porta:  make gravar PORTA=/dev/ttyACM0
 # Ajuda:        make help
+# Documentacao: make docs (Doxygen; abre em build/doxygen/html/index.html)
 #
-# ESP-01 (ESP8266) - usa a Arduino IDE 1.8 pela linha de comando
+# Ferramentas: tudo vem da Arduino IDE 1.8 instalada pelo snap (a oficial):
+# avr-gcc, avr-objcopy e avrdude do ATmega, e a propria IDE para o ESP-01.
+#
+# ESP-01 (ESP8266) - usa a Arduino IDE 1.8 (snap) pela linha de comando
 #  1. make esp-preparar (so uma vez): instala o pacote ESP8266 na Arduino IDE.
 #  2. Troque a senha em config_wifi.h. A gravacao recusa a senha de exemplo.
 #  3. Ponha o ESP-01 em um adaptador USB com regulador de 3,3 V, em modo de gravacao
@@ -34,18 +38,23 @@ PORTA   ?= /dev/ttyUSB0
 MCU      = atmega328p
 F_CPU    = 16000000UL
 
-CC       = avr-gcc
-OBJCOPY  = avr-objcopy
+# Ferramentas AVR que vem dentro do snap da Arduino IDE
+AVR_DIR ?= /snap/arduino/current/hardware/tools/avr
+
+CC       = $(AVR_DIR)/bin/avr-gcc
+OBJCOPY  = $(AVR_DIR)/bin/avr-objcopy
 CFLAGS   = -mmcu=$(MCU) -DF_CPU=$(F_CPU) -std=c11 -Os -Wall -Wextra
 
-AVRDUDE  = avrdude -c stk500v1 -P $(PORTA) -b 19200 -p m328p
+AVRDUDE  = $(AVR_DIR)/bin/avrdude -C $(AVR_DIR)/etc/avrdude.conf -c stk500v1 -P $(PORTA) -b 19200 -p m328p
 
 FIRMWARE = firmware/atmega/src/gigantes_atmega
 TESTE    = firmware/atmega/testes/teste_hardware
 
 # ESP-01
 PORTA_ESP ?= /dev/ttyUSB0
-ARDUINO    = arduino
+ARDUINO    = /snap/bin/arduino
+# Pasta de configuracao da IDE do snap (o snap nao usa ~/.arduino15)
+ARDUINO15  = $(HOME)/snap/arduino/current/.arduino15
 ESP_URL    = https://arduino.esp8266.com/stable/package_esp8266com_index.json
 # FQBN completa: a IDE 1.8 por linha de comando nao aplica os valores padrao
 # dos menus da placa, e sem eles o core 3.x nao acha o lwip.
@@ -57,12 +66,17 @@ ESP_INO    = firmware/esp8266/gigantes_esp01/gigantes_esp01.ino
 ESP_CONFIG = firmware/esp8266/gigantes_esp01/config_wifi.h
 ESP_BUILD  = build/esp01
 
+# Documentacao (Doxygen). Sem o Graphviz: make docs DOT=NO
+DOXYGEN    = doxygen
+DOCS_DIR   = build/doxygen
+DOT       ?= YES
+
 # Fuses: cristal externo de 16 MHz, sem dividir por 8 e BOD em 2,7 V
 LFUSE    = 0xFF
 HFUSE    = 0xD9
 EFUSE    = 0xFD
 
-.PHONY: all teste assinatura ler-fuses gravar gravar-teste fuses limpar help ajuda esp-preparar esp-compilar esp-senha esp-gravar
+.PHONY: all teste assinatura ler-fuses gravar gravar-teste fuses limpar help ajuda esp-preparar esp-compilar esp-senha esp-gravar docs docs-limpar
 
 ## Compila o firmware do robo (.hex)
 all: $(FIRMWARE).hex
@@ -104,7 +118,7 @@ limpar:
 
 ## Instala o pacote ESP8266 na Arduino IDE (so uma vez)
 esp-preparar:
-	@if [ -d "$(HOME)/.arduino15/packages/esp8266" ]; then \
+	@if [ -d "$(ARDUINO15)/packages/esp8266" ]; then \
 		echo "Pacote ESP8266 ja instalado. Nada a fazer."; \
 	else \
 		$(ARDUINO) --pref "boardsmanager.additional.urls=$(ESP_URL)" --save-prefs --install-boards esp8266:esp8266; \
@@ -127,6 +141,16 @@ esp-senha:
 esp-gravar: esp-senha
 	mkdir -p "$(CURDIR)/$(ESP_BUILD)"
 	$(ARDUINO) --upload --board "$(ESP_PLACA)" --port $(PORTA_ESP) $(ESP_PREFS) --pref "build.path=$(CURDIR)/$(ESP_BUILD)" "$(CURDIR)/$(ESP_INO)"
+
+## Gera a documentacao do codigo com o Doxygen
+docs:
+	@command -v $(DOXYGEN) >/dev/null || { echo "ERRO: instale o Doxygen: sudo apt install doxygen graphviz"; exit 1; }
+	( cat Doxyfile; echo "HAVE_DOT = $(DOT)" ) | $(DOXYGEN) -
+	@echo "Documentacao gerada: $(DOCS_DIR)/html/index.html"
+
+## Apaga a documentacao gerada
+docs-limpar:
+	rm -rf "$(CURDIR)/$(DOCS_DIR)"
 
 ## Mostra os comandos
 help:
@@ -153,5 +177,10 @@ help:
 	@echo ""
 	@echo "ESP-01: adaptador USB com 3,3 V, GPIO0 no GND ao ligar para gravar."
 	@echo "Depois solte o GPIO0 e religue. Outra porta: make esp-gravar PORTA_ESP=/dev/ttyUSB1"
+	@echo ""
+	@echo "Documentacao (Doxygen)"
+	@echo "  make docs         Gera a documentacao em $(DOCS_DIR)/html/index.html"
+	@echo "  make docs-limpar  Apaga a documentacao gerada"
+	@echo "Sem o Graphviz instalado: make docs DOT=NO"
 
 ajuda: help

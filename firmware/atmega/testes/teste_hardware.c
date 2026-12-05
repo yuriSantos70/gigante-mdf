@@ -43,32 +43,35 @@
 #define PINO_M4_FRENTE    PB2    /**< OC1B -> L293D 1A. */
 #define PINO_M4_RE        PB3    /**< OC2A -> L293D 2A. */
 #define PINO_M3_FRENTE    PD3    /**< OC2B -> L293D 3A. */
-#define PINO_LDR          PC0
-#define PINO_LASER        PC5
+#define PINO_LDR          PC0    /**< Receptor: mais luz diminui a tensão. */
+#define PINO_LASER        PC5    /**< Base do BC337: nível alto liga o laser. */
 #define PINO_BOTAO        PD2    /**< INT0: nível baixo com o botão apertado. */
 
-#define LED1              (1 << PC2)
-#define LED2              (1 << PC3)
-#define LED3              (1 << PC4)
-#define TODOS_LEDS        (LED1 | LED2 | LED3)
+#define LED1              (1 << PC2)  /**< Bit do LED1 no PORTC. */
+#define LED2              (1 << PC3)  /**< Bit do LED2 no PORTC. */
+#define LED3              (1 << PC4)  /**< Bit do LED3 no PORTC. */
+#define TODOS_LEDS        (LED1 | LED2 | LED3)  /**< Bits dos 3 LEDs. */
 
 /** @brief Testes, na ordem em que o botão avança. */
 typedef enum {
-    TESTE_LEDS,
-    TESTE_LDR,
-    TESTE_LASER,
-    TESTE_MOTOR_ESQUERDO,
-    TESTE_MOTOR_DIREITO,
-    TOTAL_TESTES
+    TESTE_LEDS,            /**< Teste 1: LEDs. */
+    TESTE_LDR,             /**< Teste 2: receptor (LDR). */
+    TESTE_LASER,           /**< Teste 3: laser. */
+    TESTE_MOTOR_ESQUERDO,  /**< Teste 4: motor esquerdo (M4). */
+    TESTE_MOTOR_DIREITO,   /**< Teste 5: motor direito (M3). */
+    TOTAL_TESTES           /**< Quantidade de testes (não é um teste). */
 } teste_t;
 
-static volatile uint32_t g_ms = 0;
-static volatile uint8_t g_botao = 0;
-static volatile uint32_t g_ms_botao = 0;
+static volatile uint32_t g_ms = 0;         /**< Tempo desde que o ATmega ligou, em ms (Timer0). */
+static volatile uint8_t g_botao = 0;        /**< 1 quando a INT0 registrou o botão e falta confirmar. */
+static volatile uint32_t g_ms_botao = 0;    /**< Momento em que a INT0 registrou o botão, em ms. */
 
-static uint16_t luz_ambiente = 0;
+static uint16_t luz_ambiente = 0;           /**< Leitura do LDR no início do teste 2. */
 
-/** @brief Lê o tempo desde que o ATmega ligou, em ms. */
+/**
+ * @brief Lê o tempo desde que o ATmega ligou, em ms.
+ * @return Milissegundos desde o início.
+ */
 static uint32_t tempo_ms(void)
 {
     uint8_t sreg = SREG;
@@ -78,7 +81,10 @@ static uint32_t tempo_ms(void)
     return valor;
 }
 
-/** @brief Espera o tempo indicado, em ms. */
+/**
+ * @brief Espera o tempo indicado.
+ * @param ms Tempo de espera, em ms.
+ */
 static void esperar(uint16_t ms)
 {
     uint32_t inicio = tempo_ms();
@@ -86,13 +92,19 @@ static void esperar(uint16_t ms)
     }
 }
 
-/** @brief Acende só os LEDs indicados e apaga os demais. */
+/**
+ * @brief Acende só os LEDs indicados e apaga os demais.
+ * @param acesos Combinação de LED1, LED2 e LED3 (0 apaga todos).
+ */
 static void leds(uint8_t acesos)
 {
     PORTC = (uint8_t)((PORTC & ~TODOS_LEDS) | acesos);
 }
 
-/** @brief Liga (1) ou desliga (0) o laser. */
+/**
+ * @brief Liga ou desliga o laser.
+ * @param ligado 1 para ligar, 0 para desligar.
+ */
 static void laser(uint8_t ligado)
 {
     if (ligado) {
@@ -115,7 +127,10 @@ static void motores(int16_t esquerdo, int16_t direito)
     OCR1A = (direito < 0) ? (uint8_t)(-direito) : 0;
 }
 
-/** @brief Retorna a média de 16 leituras do LDR (0 a 1023). */
+/**
+ * @brief Lê o LDR 16 vezes e tira a média.
+ * @return Média das leituras, de 0 a 1023. Mais luz dá um valor menor.
+ */
 static uint16_t ldr_ler(void)
 {
     uint16_t soma = 0;
@@ -145,7 +160,10 @@ static uint8_t botao_confirmado(void)
     return pendente && !(PIND & (1 << PINO_BOTAO));
 }
 
-/** @brief Desliga tudo, pisca o número do teste e prepara o sensor. */
+/**
+ * @brief Desliga tudo, pisca o número do teste e prepara o sensor.
+ * @param teste Teste que vai começar.
+ */
 static void iniciar_teste(teste_t teste)
 {
     motores(0, 0);
@@ -167,7 +185,10 @@ static void iniciar_teste(teste_t teste)
     g_botao = 0;  /* Ignora o botão apertado enquanto os LEDs piscavam */
 }
 
-/** @brief Teste 1: LED1, LED2, LED3 e depois todos. */
+/**
+ * @brief Teste 1: LED1, LED2, LED3 e depois todos.
+ * @param t Tempo desde o início do teste, em ms.
+ */
 static void testar_leds(uint32_t t)
 {
     switch ((t / TEMPO_LED_MS) % 4) {
@@ -191,7 +212,10 @@ static void testar_ldr(void)
     leds(acesos);
 }
 
-/** @brief Teste 3: laser 1 s apagado e 1 s aceso, junto com o LED1. */
+/**
+ * @brief Teste 3: laser 1 s apagado e 1 s aceso, junto com o LED1.
+ * @param t Tempo desde o início do teste, em ms.
+ */
 static void testar_laser(uint32_t t)
 {
     uint8_t ligado = (t / TEMPO_LASER_MS) % 2;
@@ -282,7 +306,10 @@ ISR(INT0_vect)
     }
 }
 
-/** @brief Executa o teste atual e avança quando o botão é apertado. */
+/**
+ * @brief Executa o teste atual e avança quando o botão é apertado.
+ * @return Não retorna: o laço principal roda enquanto a placa estiver ligada.
+ */
 int main(void)
 {
     teste_t teste = TESTE_LEDS;

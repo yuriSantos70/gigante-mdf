@@ -1,0 +1,93 @@
+# Doxyfile - documentacao do codigo do projeto Gigantes de MDF
+#
+# Gerar:  make docs        (ou: doxygen Doxyfile)
+# Abrir:  build/doxygen/html/index.html
+#
+# So as opcoes que mudam o padrao do Doxygen estao aqui.
+# Lista completa das opcoes: doxygen -g Doxyfile.completo
+
+#---------------------------------------------------------------------------
+# Projeto
+#---------------------------------------------------------------------------
+PROJECT_NAME           = "Gigantes de MDF"
+PROJECT_BRIEF          = "Firmware do robô (ATmega328P) e controle por Wi-Fi (ESP-01)"
+OUTPUT_DIRECTORY       = build/doxygen
+OUTPUT_LANGUAGE        = Brazilian
+# So o nome do arquivo, sem a pasta. O Doxygen 1.9.4 nao consegue tirar o
+# caminho absoluto quando ele tem acento ("Área de trabalho") e o poria no
+# titulo de cada pagina. Os nomes dos arquivos-fonte sao todos diferentes.
+FULL_PATH_NAMES        = NO
+
+#---------------------------------------------------------------------------
+# Linguagem
+#---------------------------------------------------------------------------
+# O firmware do ATmega e C puro. O .ino do ESP-01 e C++ (Arduino).
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTENSION_MAPPING      = ino=C++
+MARKDOWN_SUPPORT       = YES
+
+#---------------------------------------------------------------------------
+# O que extrair
+#---------------------------------------------------------------------------
+# Todas as funcoes do firmware sao static: sem isto elas somem da documentacao.
+EXTRACT_STATIC         = YES
+EXTRACT_ALL            = NO
+SORT_MEMBER_DOCS       = NO
+
+#---------------------------------------------------------------------------
+# Avisos: aponta o que ficou sem comentario
+#---------------------------------------------------------------------------
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+
+#---------------------------------------------------------------------------
+# Arquivos de entrada
+#---------------------------------------------------------------------------
+INPUT                  = docs/mainpage.md \
+                         docs/gravacao-atmega.md \
+                         firmware
+FILE_PATTERNS          = *.c *.h *.ino
+RECURSIVE              = YES
+# config_wifi.h tem a senha real do Wi-Fi: nunca entra na documentacao.
+# O modelo (config_wifi.exemplo.h) documenta as mesmas macros.
+EXCLUDE                = firmware/esp8266/gigantes_esp01/config_wifi.h
+USE_MDFILE_AS_MAINPAGE = docs/mainpage.md
+
+#---------------------------------------------------------------------------
+# Codigo-fonte nas paginas
+#---------------------------------------------------------------------------
+SOURCE_BROWSER         = YES
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+
+#---------------------------------------------------------------------------
+# Pre-processador
+#---------------------------------------------------------------------------
+# ISR() e PROGMEM vem da avr-libc e do core ESP8266, que nao sao lidos aqui.
+# Estas definicoes deixam o Doxygen entender as interrupcoes como funcoes.
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = "ISR(vetor)=void vetor(void)" \
+                         "PROGMEM=" \
+                         __AVR_ATmega328P__ \
+                         F_CPU=16000000UL
+
+#---------------------------------------------------------------------------
+# Saida
+#---------------------------------------------------------------------------
+GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+
+#---------------------------------------------------------------------------
+# Graficos (precisa do Graphviz; sem ele: make docs DOT=NO)
+#---------------------------------------------------------------------------
+HAVE_DOT               = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
